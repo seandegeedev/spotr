@@ -31,7 +31,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', whenVisib
 
 <template>
   <div class="min-h-dvh pb-20 sm:pb-8">
-    <header class="border-b border-default">
+    <header class="border-b border-default pt-[env(safe-area-inset-top)]">
       <div class="mx-auto flex h-14 max-w-4xl items-center gap-6 px-4">
         <NuxtLink to="/" class="font-semibold text-highlighted">Spotr</NuxtLink>
         <nav class="hidden gap-1 sm:flex" aria-label="Main">
