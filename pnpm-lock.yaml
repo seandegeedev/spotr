@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/space-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/space-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@nuxt/ui':
         specifier: ^4.13.3
         version: 4.13.3(16077ba5f1066ee44a1426d5180083a3)
@@ -729,6 +735,12 @@ packages:
     resolution: {integrity: sha512-M/rz+q5wlYp4F/lb7fb6Z+BdHu8A7NDOU6EBX+JZx62VlvQkYs2l3kCM/AyyNd1pu8BEwWMgTfwC6K78FmTJGw==}
     peerDependencies:
       vue: '>=3.3.0'
+
+  '@fontsource-variable/space-grotesk@5.3.1':
+    resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
+
+  '@fontsource/space-mono@5.3.1':
+    resolution: {integrity: sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==}
 
   '@iconify-json/lucide@1.2.169':
     resolution: {integrity: sha512-GnhLzCgHttslo1V6BpHHDVh12jlEoG0xkpSxrCjMU4k3iJBBeWrOudNNgc6xmfDZ3NDc8LSy2kOrsGmwNgI9TQ==}
@@ -4901,6 +4913,10 @@ snapshots:
       '@floating-ui/dom': 1.8.1
       '@floating-ui/utils': 0.2.13
       vue: 3.5.48(typescript@6.0.3)
+
+  '@fontsource-variable/space-grotesk@5.3.1': {}
+
+  '@fontsource/space-mono@5.3.1': {}
 
   '@iconify-json/lucide@1.2.169':
     dependencies:

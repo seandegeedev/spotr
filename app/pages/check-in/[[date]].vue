@@ -80,7 +80,7 @@ const addPain = () => form.pains.push({ area: 'shoulder', side: null, severity: 
       <p id="sleep" class="mb-2 font-medium text-highlighted">Sleep</p>
       <div class="flex items-center gap-3">
         <UButton icon="i-lucide-minus" size="lg" variant="outline" color="neutral" aria-label="Less sleep" @click="changeSleep(-0.5)" />
-        <p class="w-24 text-center text-xl font-semibold text-highlighted" aria-live="polite">{{ form.sleepHours === null ? 'Not set' : `${form.sleepHours} h` }}</p>
+        <p class="w-24 text-center text-xl text-highlighted" :class="form.sleepHours === null ? 'font-semibold' : 'font-mono font-bold'" aria-live="polite">{{ form.sleepHours === null ? 'Not set' : `${form.sleepHours} h` }}</p>
         <UButton icon="i-lucide-plus" size="lg" variant="outline" color="neutral" aria-label="More sleep" @click="changeSleep(0.5)" />
         <UButton v-if="form.sleepHours !== null" variant="ghost" color="neutral" @click="form.sleepHours = null">Clear</UButton>
       </div>

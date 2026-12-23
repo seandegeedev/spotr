@@ -13,6 +13,8 @@ export function requireAuthorization(event: H3Event, secret: string, expected: s
   const given = getHeader(event, 'authorization') ?? ''
   // An unset secret must never mean open access.
   if (!secret || !timingSafeEqual(digest(given), digest(expected))) {
+    // Hevy drops a webhook that keeps failing, so a wrong secret has to be easy to spot.
+    console.warn('Rejected, wrong or missing authorization:', event.path.split('?')[0])
     throw createError({ statusCode: 401, message: 'Unauthorized' })
   }
 }

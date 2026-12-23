@@ -47,7 +47,7 @@ const most = computed(() => Math.max(...data.value?.muscles.map(m => m.setsPerWe
               <span class="flex-1">
                 <span class="block h-2 rounded-r-sm bg-(--chart-series)" :style="{ width: `${100 * m.setsPerWeek / most}%` }" />
               </span>
-              <span class="w-20 text-right text-sm text-muted tabular-nums">{{ m.setsPerWeek }} sets</span>
+              <span class="w-22 text-right text-sm text-muted font-mono">{{ m.setsPerWeek }} sets</span>
             </span>
             <StatusBadge class="justify-self-end" :status="m.status" :percent="m.changePercent" />
           </NuxtLink>

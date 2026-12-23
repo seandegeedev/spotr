@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
   const { workoutId } = await readValidatedBody(event, body.parse)
   event.waitUntil(
     receiveWorkout(useDb(), useHevy(), workoutId)
+      .then(() => console.log('Hevy webhook: handled'))
       .catch(error => console.error('Hevy webhook:', publicMessage(error))),
   )
   setResponseStatus(event, 200)
