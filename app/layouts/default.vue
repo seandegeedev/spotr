@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const links = [
   { to: '/', label: 'Progress', icon: 'i-lucide-trending-up' },
+  { to: '/check-in', label: 'Check-in', icon: 'i-lucide-clipboard-check' },
   { to: '/exercises', label: 'Exercises', icon: 'i-lucide-dumbbell' },
   { to: '/body', label: 'Body', icon: 'i-lucide-ruler' },
 ]

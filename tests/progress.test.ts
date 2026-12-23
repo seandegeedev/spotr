@@ -13,7 +13,7 @@ function session(daysAgo: number, sets: Quick[], over: Partial<LoggedSet> = {}):
   }))
 }
 const run = (sets: LoggedSet[], over: Partial<TrainingData> = {}) =>
-  analyse({ sets, templates: [press], settings: [], bodyweights: [], timezone: 'UTC', now: NOW, ...over })
+  analyse({ sets, templates: [press], settings: [], bodyweights: [], checkIns: [], setups: [], setupUses: [], timezone: 'UTC', now: NOW, ...over })
 const trend = (sets: LoggedSet[], over: Partial<TrainingData> = {}) => run(sets, over).exercise('press')!.trend
 
 describe('scoreSet', () => {
@@ -78,6 +78,25 @@ describe('trend', () => {
     ])
     expect(result.status).toBe('improving')
     expect(result.versusBest).toMatchObject({ percent: -10, set: { weightKg: 120 } })
+  })
+})
+
+describe('setups', () => {
+  const setup = (id: string) => ({ id, templateId: 'press', machine: id, attachment: '', grip: '', seat: '' })
+  const at = (daysAgo: number) => new Date(NOW.getTime() - daysAgo * 86_400_000)
+  const sets = [12, 9, 6, 3].flatMap((d, i) => session(d, [[100 + i * 5, 10, 8]]))
+  const from = (daysAgo: number, setupId: string, carries = true) =>
+    ({ templateId: 'press', workoutId: `w${daysAgo}`, setupId, appliesFrom: at(daysAgo), carries })
+
+  it('judges a new machine on its own sessions, and still counts all sets', () => {
+    const over = { setups: [setup('a'), setup('b')], setupUses: [from(12, 'a'), from(3, 'b')] }
+    expect(trend(sets, over)).toMatchObject({ status: 'unclear', reason: 'new-setup' })
+    expect(run(sets, over).overview().muscles.find(m => m.muscle === 'chest')!.weeks.reduce((sum, w) => sum + w.sets, 0)).toBe(4)
+  })
+  it('returns to the usual setup after a one-off', () => {
+    const over = { setups: [setup('a'), setup('b')], setupUses: [from(12, 'a'), from(6, 'b', false)] }
+    expect(run(sets, over).exercise('press')!.sessions.map(s => s.setupId)).toEqual(['a', 'b', 'a', 'a'])
+    expect(trend(sets, over)).toMatchObject({ status: 'improving', sessions: 3 })
   })
 })
 

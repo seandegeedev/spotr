@@ -1,3 +1,5 @@
+import type { CheckIn, Setup } from './check-in'
+
 /** How an exercise is measured. */
 export type Measure = 'load' | 'reps' | 'time'
 
@@ -30,7 +32,7 @@ export interface Trend {
    */
   versusBest: { percent: number, date: string, set: SetView } | null
   /** Why there is no verdict. */
-  reason: 'not-measured' | 'no-bodyweight' | 'too-few' | 'not-recent' | null
+  reason: 'not-measured' | 'no-bodyweight' | 'too-few' | 'new-setup' | 'not-recent' | null
 }
 
 export interface ExerciseSummary {
@@ -89,11 +91,16 @@ export interface SessionView {
   bestSet: SetView | null
   estimatedMaxKg: number | null
   compared: boolean
+  setupId: string | null
+  checkIn: CheckIn | null
 }
 
 export interface ExerciseDetail extends ExerciseSummary {
   hevyMuscles: { primary: string, secondary: string[] }
   musclesEdited: boolean
+  setups: Setup[]
+  /** The setup of the latest session, which the trend is about. */
+  currentSetupId: string | null
   sessions: SessionView[]
 }
 

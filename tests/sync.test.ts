@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as schema from '../server/db/schema'
 import { createHevyClient } from '../server/lib/hevy'
+import { saveSetup, setupOf } from '../server/lib/setups'
 import { claimSync, readSyncState, receiveWorkout, runSync, type Db } from '../server/lib/sync'
 
 /** A stand-in for Hevy that answers over HTTP like the real one. All data is made up. */
@@ -73,7 +74,7 @@ beforeAll(async () => {
 })
 let hevy: ReturnType<typeof fakeHevy>
 beforeEach(async () => {
-  await db.execute(sql`truncate workouts, exercise_templates, exercise_settings, body_measurements, sync_state cascade`)
+  await db.execute(sql`truncate workouts, exercise_templates, exercise_settings, exercise_setups, setup_uses, check_ins, body_measurements, sync_state cascade`)
   hevy = fakeHevy()
 })
 const ids = async () => (await db.select({ id: schema.workouts.id }).from(schema.workouts)).map(w => w.id).sort()
@@ -176,4 +177,51 @@ it('lets only one caller start a sync at a time', async () => {
   expect(await claimSync(db, 60_000, T1)).toBe(true)
   expect(await claimSync(db, 60_000, new Date(T1.getTime() + 30_000))).toBe(false)
   expect(await claimSync(db, 60_000, new Date(T1.getTime() + 61_000))).toBe(true)
+})
+
+describe('exercise setups', () => {
+  const input = (machine: string, seat = '') => ({ machine, attachment: '', grip: '', seat })
+  const days = ['2026-01-01', '2026-01-02', '2026-01-03']
+  beforeEach(async () => {
+    hevy.state.workouts = days.map(day => ({ ...workout(day), start_time: `${day}T09:00:00Z` }))
+    await runSync(db, hevy.client, { now: T1 })
+  })
+  /** The machine each session used, oldest first. */
+  const machines = async () => {
+    const uses = await db.select().from(schema.setupUses)
+    const names = new Map((await db.select().from(schema.exerciseSetups)).map(s => [s.id, s.machine]))
+    return days.map(day => names.get(setupOf(day, new Date(`${day}T09:00:00Z`), uses) ?? '') ?? null)
+  }
+
+  it('covers every session, or only from one on', async () => {
+    await saveSetup(db, 'A', days[1]!, 'all', input('Old'))
+    expect(await machines()).toEqual(['Old', 'Old', 'Old'])
+    await saveSetup(db, 'A', days[1]!, 'onward', input('New'))
+    expect(await machines()).toEqual(['Old', 'New', 'New'])
+  })
+  it('leaves other sessions alone for a one-off, even on the day a setup started', async () => {
+    await saveSetup(db, 'A', days[1]!, 'onward', input('New'))
+    await saveSetup(db, 'A', days[1]!, 'once', input('Busy, used another'))
+    expect(await machines()).toEqual([null, 'Busy, used another', 'New'])
+  })
+  it('corrects details without splitting the history', async () => {
+    await saveSetup(db, 'A', days[0]!, 'all', input('Matix'))
+    await saveSetup(db, 'A', days[2]!, 'correct', input('Matrix', '4'))
+    expect(await machines()).toEqual(['Matrix', 'Matrix', 'Matrix'])
+    expect(await db.select().from(schema.exerciseSetups)).toHaveLength(1)
+  })
+  it('refuses what would overwrite other setups', async () => {
+    await saveSetup(db, 'A', days[0]!, 'onward', input('One'))
+    await saveSetup(db, 'A', days[1]!, 'onward', input('Two'))
+    await expect(saveSetup(db, 'A', days[0]!, 'all', input('Three'))).rejects.toThrow('already')
+    await expect(saveSetup(db, 'A', days[1]!, 'correct', input('One'))).rejects.toThrow('already')
+    await expect(saveSetup(db, 'B', days[1]!, 'onward', input('One'))).rejects.toThrow('not in that workout')
+  })
+  it('survives a rebuild of the Hevy copy', async () => {
+    await saveSetup(db, 'A', days[0]!, 'onward', input('One'))
+    await db.insert(schema.checkIns).values({ date: '2026-01-01', sleepHours: 7 })
+    await runSync(db, hevy.client, { now: T2, rebuild: true })
+    expect(await machines()).toEqual(['One', 'One', 'One'])
+    expect(await db.select().from(schema.checkIns)).toHaveLength(1)
+  })
 })
