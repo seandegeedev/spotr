@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  --chart-series: #257de0;
+  --chart-muted: #c2c2c2;
+  --chart-grid: #e7e7e7;
+  --chart-surface: #ffffff;
+  --status-good: #0aac23;
+  --status-bad: #dc3c3d;
+  --status-mixed: #c77f00;
+}
+
+.dark {
+  --chart-series: #338ced;
+  --chart-muted: #5c5c5c;
+  --chart-grid: #303030;
+  --chart-surface: var(--ui-bg);
+  --status-mixed: #fbb315;
+}
