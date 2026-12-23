@@ -41,6 +41,8 @@ The hourly check in `vercel.json` uses Vercel Schedules, which is in beta. Any s
 | Every hour | Spotr applies edits and deletions, and refreshes exercises, routines and body measurements |
 | You open Spotr | It checks for changes, at most once a minute |
 
+Each webhook call and hourly check leaves a line in the host's logs. Neither says anything about the workout.
+
 Tables copied from Hevy can be rebuilt at any time. What you enter in Spotr is kept in separate tables.
 
 ## Check-ins and setups
