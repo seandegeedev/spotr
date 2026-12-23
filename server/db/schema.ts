@@ -117,6 +117,9 @@ export const checkIns = pgTable('check_ins', {
   /** 1 is poor and 5 is great, for sleep and energy. */
   sleepQuality: smallint('sleep_quality'),
   energy: smallint(),
+  /** Samsung Health's own scores, from 0 to 100. */
+  sleepScore: smallint('sleep_score'),
+  energyScore: smallint('energy_score'),
   temperature: text().$type<Temperature>(),
   soreness: jsonb().$type<Record<string, Severity>>().notNull().default({}),
   pains: jsonb().$type<Pain[]>().notNull().default([]),

@@ -10,6 +10,8 @@ const form = reactive<Omit<CheckIn, 'date'>>({
   sleepHours: saved?.sleepHours ?? null,
   sleepQuality: saved?.sleepQuality ?? null,
   energy: saved?.energy ?? null,
+  sleepScore: saved?.sleepScore ?? null,
+  energyScore: saved?.energyScore ?? null,
   temperature: saved?.temperature ?? null,
   soreness: { ...saved?.soreness },
   pains: saved?.pains.map(pain => ({ ...pain })) ?? [],
@@ -85,6 +87,13 @@ const addPain = () => form.pains.push({ area: 'shoulder', side: null, severity: 
     </div>
     <ChoiceRow v-model="form.sleepQuality" label="Sleep quality" :options="ratings" low="Poor" high="Great" />
     <ChoiceRow v-model="form.energy" label="Energy" :options="ratings" low="Drained" high="Full" />
+    <div role="group" aria-labelledby="scores">
+      <p id="scores" class="mb-2 font-medium text-highlighted">Samsung Health scores</p>
+      <div class="grid grid-cols-2 gap-3">
+        <ScoreField v-model="form.sleepScore" label="Sleep score" />
+        <ScoreField v-model="form.energyScore" label="Energy score" />
+      </div>
+    </div>
     <ChoiceRow v-model="form.temperature" label="Gym temperature" :options="temperatures" />
 
     <section>
