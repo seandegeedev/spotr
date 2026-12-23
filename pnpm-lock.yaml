@@ -8,7 +8,7 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/space-grotesk':
+      '@fontsource/space-grotesk':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/space-mono':
@@ -736,8 +736,8 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@fontsource-variable/space-grotesk@5.3.1':
-    resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
+  '@fontsource/space-grotesk@5.3.1':
+    resolution: {integrity: sha512-z5zh+8Ik923J2wJy51NxiDVcGEV5PAkYCXKJ4PMle6m6A6p4nIYKdTcN+MWxxRvsQG25/8Cg3FzY7gn0V9Xsnw==}
 
   '@fontsource/space-mono@5.3.1':
     resolution: {integrity: sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==}
@@ -4914,7 +4914,7 @@ snapshots:
       '@floating-ui/utils': 0.2.13
       vue: 3.5.48(typescript@6.0.3)
 
-  '@fontsource-variable/space-grotesk@5.3.1': {}
+  '@fontsource/space-grotesk@5.3.1': {}
 
   '@fontsource/space-mono@5.3.1': {}
 

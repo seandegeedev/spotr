@@ -19,15 +19,15 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'color-scheme', content: 'light dark' },
-        // The page background in each mode, for the phone's status bar. The manifest holds one color only,
-        // which Android uses for the navigation bar and the launch screen, so that one is dark.
+        // The page background in each mode, for the phone's status bar. The manifest leaves out theme_color:
+        // it holds one color for both modes, and without it Android's navigation bar follows the phone's mode.
         { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#ffffff' },
         { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#171717' },
         { name: 'robots', content: 'noindex' },
         { name: 'apple-mobile-web-app-title', content: 'Spotr' },
       ],
       link: [
-        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'manifest', href: '/spotr.webmanifest' },
         { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/icon-180.png' },
       ],
