@@ -31,6 +31,8 @@ const most = computed(() => Math.max(...data.value?.muscles.map(m => m.setsPerWe
       </div>
     </section>
 
+    <SuggestionList />
+
     <section>
       <h2 class="text-lg font-semibold text-highlighted">Muscles</h2>
       <p class="text-sm text-muted">Strength change, and weekly sets over the last 4 full weeks. A set counts as half for a secondary muscle.</p>

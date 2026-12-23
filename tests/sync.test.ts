@@ -14,6 +14,7 @@ function fakeHevy() {
     workouts: [] as ReturnType<typeof workout>[],
     events: [] as unknown[],
     measurements: [] as unknown[],
+    routines: [] as unknown[],
     count: undefined as number | undefined,
     failures: [] as number[],
     requests: [] as string[],
@@ -33,6 +34,7 @@ function fakeHevy() {
     if (path === 'workouts/events') return page(url, 'events', state.events)
     if (path === 'exercise_templates') return page(url, 'exercise_templates', [template('A')])
     if (path === 'body_measurements') return page(url, 'body_measurements', state.measurements)
+    if (path === 'routines') return page(url, 'routines', state.routines)
     const [kind, id] = path.split('/')
     if (kind === 'exercise_templates') return template(id!)
     return state.workouts.find(w => w.id === id)
@@ -74,7 +76,7 @@ beforeAll(async () => {
 })
 let hevy: ReturnType<typeof fakeHevy>
 beforeEach(async () => {
-  await db.execute(sql`truncate workouts, exercise_templates, exercise_settings, exercise_setups, setup_uses, check_ins, body_measurements, sync_state cascade`)
+  await db.execute(sql`truncate workouts, exercise_templates, exercise_settings, exercise_setups, setup_uses, check_ins, body_measurements, routine_exercises, sync_state cascade`)
   hevy = fakeHevy()
 })
 const ids = async () => (await db.select({ id: schema.workouts.id }).from(schema.workouts)).map(w => w.id).sort()
@@ -92,6 +94,16 @@ describe('first import', () => {
     expect(await db.select().from(schema.bodyMeasurements)).toEqual([
       { date: '2026-01-05', weightKg: 80, fatPercent: null, leanMassKg: null, tape: { waist: 82 } },
     ])
+  })
+  it('reads the rep range of each exercise in a routine', async () => {
+    const set = (type: string, rep_range: unknown) => ({ type, reps: null, rep_range })
+    hevy.state.routines = [{ id: 'r', title: 'Push', updated_at: '2026-01-01T00:00:00Z', exercises: [
+      { exercise_template_id: 'A', sets: [set('warmup', { start: 20, end: 25 }), set('normal', { start: 8, end: 12 })] },
+      { exercise_template_id: 'B', sets: [set('normal', null)] },
+    ] }]
+    await runSync(db, hevy.client, { now: T1 })
+    expect((await db.select().from(schema.routineExercises)).map(r => [r.templateId, r.repsFrom, r.repsTo]))
+      .toEqual([['A', 8, 12], ['B', null, null]])
   })
   it('stops rather than keep a partial history', async () => {
     hevy.state.workouts = [workout('a')]

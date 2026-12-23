@@ -134,7 +134,7 @@ export function scoreSet(set: SetView, type: string, bodyweight: number | null, 
 
 const repsToFailure = (set: SetView, useRpe: boolean) => (set.reps ?? 0) + (useRpe && set.rpe !== null ? 10 - set.rpe : 0)
 
-interface Session {
+export interface Session {
   workoutId: string
   workoutTitle: string
   startTime: Date
@@ -148,7 +148,7 @@ interface Session {
 
 interface Best { set: SetView, score: number }
 
-function bestSet(session: Session, type: string, useRpe: boolean): Best | null {
+export function bestSet(session: Session, type: string, useRpe: boolean): Best | null {
   let best: Best | null = null
   for (const set of session.sets) {
     // Where effort counts, a set without RPE can't be compared.
@@ -327,7 +327,7 @@ export function analyse(data: TrainingData) {
       sessionCount: sessions.length,
       trend,
     }
-    return [{ summary, template, sessions, compared, setsByWeek }]
+    return [{ summary, template, sessions, sameSetup, compared, setsByWeek }]
   })
   type Exercise = typeof exercises[number]
 
@@ -461,5 +461,5 @@ export function analyse(data: TrainingData) {
       .sort((a, b) => a.title.localeCompare(b.title))
   }
 
-  return { overview, exercise, muscle, day, recentExercises }
+  return { overview, exercise, muscle, day, recentExercises, exercises, muscles: () => overview().muscles, today }
 }

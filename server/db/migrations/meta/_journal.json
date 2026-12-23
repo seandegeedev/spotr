@@ -15,6 +15,13 @@
       "when": 1798015783005,
       "tag": "0001_check_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798016898877,
+      "tag": "0002_suggestions",
+      "breakpoints": true
     }
   ]
 }
