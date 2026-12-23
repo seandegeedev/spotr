@@ -11,11 +11,13 @@ export const painName = ({ area, side }: Pick<Pain, 'area' | 'side'>) =>
 
 /** What in a check-in could have affected an exercise, in a few words. */
 export function describeCheckIn(checkIn: CheckIn, exercise: { id: string, muscles: string[] }): string {
-  const { sleepHours, sleepQuality, energy, temperature, soreness, pains } = checkIn
+  const { sleepHours, sleepQuality, energy, sleepScore, energyScore, temperature, soreness, pains } = checkIn
   const parts = [
     sleepHours !== null && `slept ${sleepHours} h`,
     sleepQuality !== null && sleepQuality <= 2 && 'poor sleep quality',
+    sleepScore !== null && `sleep score ${sleepScore}`,
     energy !== null && `energy ${energy} of 5`,
+    energyScore !== null && `energy score ${energyScore}`,
     temperature && temperature !== 'comfortable' && `${temperature} gym`,
     ...exercise.muscles.flatMap(muscle => soreness[muscle] ? [`${SEVERITIES[soreness[muscle]]} ${muscleName(muscle).toLowerCase()} soreness`] : []),
     ...pains.filter(pain => !pain.exerciseId || pain.exerciseId === exercise.id)

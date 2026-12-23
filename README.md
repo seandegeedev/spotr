@@ -45,7 +45,7 @@ Tables copied from Hevy can be rebuilt at any time. What you enter in Spotr is k
 
 ## Check-ins and setups
 
-The check-in records what Hevy can't: sleep, energy, gym temperature, soreness and pain for the day, and the machine, attachment and grip for each exercise. It saves as you go, and shows up beside the sessions of that day.
+The check-in records what Hevy can't: sleep, energy, Samsung Health's sleep and energy scores, gym temperature, soreness and pain for the day, and the machine, attachment and grip for each exercise. It saves as you go, and shows up beside the sessions of that day.
 
 A setup carries on to later sessions until you change it. Only sessions on the same setup are compared, while all of them count toward weekly sets. The seat position is a reminder and doesn't start a new comparison.
 

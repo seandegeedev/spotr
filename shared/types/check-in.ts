@@ -16,6 +16,9 @@ export interface CheckIn {
   sleepHours: number | null
   sleepQuality: number | null
   energy: number | null
+  /** Samsung Health's own scores, from 0 to 100. */
+  sleepScore: number | null
+  energyScore: number | null
   temperature: Temperature | null
   soreness: Record<string, Severity>
   pains: Pain[]

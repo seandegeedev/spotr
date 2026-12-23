@@ -13,7 +13,7 @@ const session = (daysAgo: number, sets: Quick[], templateId = 'Press', order = 1
   type: 'normal', weightKg, reps, rpe, durationSeconds: null,
 }))
 const checkIn = (daysAgo: number, over: Partial<CheckIn>): CheckIn => ({
-  date: day(daysAgo).toISOString().slice(0, 10), sleepHours: null, sleepQuality: null, energy: null, temperature: null, soreness: {}, pains: [], notes: null, ...over,
+  date: day(daysAgo).toISOString().slice(0, 10), sleepHours: null, sleepQuality: null, energy: null, sleepScore: null, energyScore: null, temperature: null, soreness: {}, pains: [], notes: null, ...over,
 })
 const pain = (severity: 1 | 2 | 3 = 1) => ({ pains: [{ area: 'shoulder', side: null, severity, exerciseId: 'Press' }] })
 
