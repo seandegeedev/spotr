@@ -55,7 +55,7 @@ async function decide(key: string, decision: 'accepted' | 'dismissed' | null) {
             <ul class="mt-2 space-y-2">
               <li v-for="(e, i) in s.evidence" :key="i">
                 <p>{{ e.exercise }}, {{ formatDay(e.date) }}</p>
-                <p class="text-default tabular-nums">{{ e.sets.map(formatSet).join(', ') }}</p>
+                <SetList class="text-default" :sets="e.sets" />
               </li>
             </ul>
           </details>

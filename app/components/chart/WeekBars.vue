@@ -31,13 +31,13 @@ const current = computed(() => active.value === null ? null : bars.value[active.
 <template>
   <div ref="root" class="relative">
     <svg v-if="width" :width="width" :height="height" role="group" :aria-label="label" class="block">
-      <g class="fill-(--ui-text-muted) text-xs tabular-nums">
+      <g class="fill-(--ui-text-muted) text-xs font-mono">
         <template v-for="tick in ticks" :key="tick">
           <line :x1="pad.left" :x2="width" :y1="y(tick)" :y2="y(tick)" stroke="var(--chart-grid)" />
           <text :x="pad.left - 8" :y="y(tick)" text-anchor="end" dominant-baseline="middle">{{ tick }}</text>
         </template>
-        <text :x="bars[0]!.left" :y="height - 4">{{ formatDay(weeks[0]!.week) }}</text>
-        <text :x="width" :y="height - 4" text-anchor="end">This week</text>
+        <text :x="bars[0]!.left" :y="height - 4" class="font-sans">{{ formatDay(weeks[0]!.week) }}</text>
+        <text :x="width" :y="height - 4" text-anchor="end" class="font-sans">This week</text>
       </g>
       <path
         v-for="bar in bars" :key="bar.week" :d="bar.path" :opacity="current && current.week !== bar.week ? 0.6 : 1"
@@ -57,7 +57,7 @@ const current = computed(() => active.value === null ? null : bars.value[active.
       v-if="current" class="pointer-events-none absolute top-0 z-10 rounded-md border border-default bg-default px-3 py-2 text-sm shadow-md"
       :style="current.middle > width / 2 ? { right: `${width - current.middle + 16}px` } : { left: `${current.middle + 16}px` }"
     >
-      <p class="font-semibold text-highlighted">{{ current.sets }} sets</p>
+      <p class="font-mono font-bold text-highlighted">{{ current.sets }} sets</p>
       <p class="text-muted">{{ current.unfinished ? 'This week so far' : `Week of ${formatDay(current.week)}` }}</p>
     </div>
   </div>

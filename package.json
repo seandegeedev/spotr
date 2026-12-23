@@ -19,6 +19,8 @@
     "db:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
     "@nuxt/ui": "^4.13.3",
     "drizzle-orm": "^0.45.4",
     "nuxt": "^4.7.1",

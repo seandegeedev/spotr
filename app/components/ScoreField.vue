@@ -13,6 +13,6 @@ function change(value: string) {
 
 <template>
   <UFormField :label="label" :error="invalid ? 'Enter 0 to 100' : undefined">
-    <UInput :model-value="text" inputmode="numeric" autocomplete="off" placeholder="0 to 100" size="lg" class="w-full" @update:model-value="change(String($event))" />
+    <UInput :model-value="text" inputmode="numeric" autocomplete="off" placeholder="0 to 100" size="lg" class="w-full" :ui="{ base: 'font-mono' }" @update:model-value="change(String($event))" />
   </UFormField>
 </template>

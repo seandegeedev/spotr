@@ -26,7 +26,7 @@ function detail({ trend, lastTrained }: ExerciseSummary) {
         </span>
         <span v-if="exercise.trend.reason !== 'not-recent'" class="flex shrink-0 flex-col items-end">
           <StatusBadge :status="exercise.trend.status" :percent="exercise.trend.changePercent" />
-          <span v-if="exercise.setsPerWeek !== undefined" class="text-sm text-muted">{{ exercise.setsPerWeek }} sets/week</span>
+          <span v-if="exercise.setsPerWeek !== undefined" class="font-mono text-sm text-muted">{{ exercise.setsPerWeek }} sets/week</span>
         </span>
       </NuxtLink>
     </li>

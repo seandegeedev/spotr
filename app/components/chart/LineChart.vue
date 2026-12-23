@@ -16,7 +16,7 @@ const active = ref<number | null>(null)
 watch(() => props.points, () => active.value = null)
 
 const height = 220
-const pad = { top: 12, right: 12, bottom: 24, left: 40 }
+const pad = { top: 12, right: 12, bottom: 24, left: 48 }
 const time = (day: string) => Date.parse(`${day}T00:00:00Z`)
 
 const ticks = computed(() => {
@@ -76,12 +76,12 @@ function step(by: number) {
       @pointermove="point" @pointerdown="point" @pointerleave="active = null" @blur="active = null"
       @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)"
     >
-      <g class="fill-(--ui-text-muted) text-xs tabular-nums">
+      <g class="fill-(--ui-text-muted) text-xs font-mono">
         <template v-for="tick in ticks" :key="tick">
           <line :x1="pad.left" :x2="width - pad.right" :y1="y(tick)" :y2="y(tick)" stroke="var(--chart-grid)" />
           <text :x="pad.left - 8" :y="y(tick)" text-anchor="end" dominant-baseline="middle">{{ tick }}</text>
         </template>
-        <text v-for="d in dateLabels" :key="d.anchor" :x="x(d.day)" :y="height - 4" :text-anchor="d.anchor">{{ formatDay(d.day) }}</text>
+        <text v-for="d in dateLabels" :key="d.anchor" :x="x(d.day)" :y="height - 4" :text-anchor="d.anchor" class="font-sans">{{ formatDay(d.day) }}</text>
       </g>
       <line v-if="current" :x1="current.x" :x2="current.x" :y1="pad.top" :y2="height - pad.bottom" stroke="var(--ui-text-dimmed)" />
       <path
@@ -99,8 +99,8 @@ function step(by: number) {
       v-if="current" class="pointer-events-none absolute top-0 z-10 rounded-md border border-default bg-default px-3 py-2 text-sm shadow-md"
       :style="current.x > width / 2 ? { right: `${width - current.x + 12}px` } : { left: `${current.x + 12}px` }"
     >
-      <p class="font-semibold text-highlighted">{{ current.value }} {{ unit }}</p>
-      <p v-if="current.detail" class="text-default">{{ current.detail }}</p>
+      <p class="font-mono font-bold text-highlighted">{{ current.value }} {{ unit }}</p>
+      <p v-if="current.detail" class="font-mono text-default">{{ current.detail }}</p>
       <p class="text-muted">{{ formatDay(current.date) }}</p>
     </div>
   </div>

@@ -102,7 +102,7 @@ const estimate = computed(() => data.value?.sessions[0]?.estimatedMaxKg ?? null)
               <template v-if="s.compared"> · in trend</template>
             </p>
           </div>
-          <p class="mt-1 text-sm tabular-nums">{{ s.sets.map(formatSet).join(', ') }}</p>
+          <SetList class="mt-1" :sets="s.sets" />
           <p v-if="usedSetups.length > 1" class="mt-1 text-sm text-muted">{{ usedSetups.find(u => u.id === s.setupId)!.label }}</p>
           <p v-if="s.checkIn" class="mt-1 text-sm text-muted">{{ describeCheckIn(s.checkIn, { id: data.id, muscles }) }}</p>
           <p v-if="s.notes" class="mt-1 text-sm whitespace-pre-line text-muted">{{ s.notes }}</p>

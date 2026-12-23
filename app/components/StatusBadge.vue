@@ -18,7 +18,7 @@ const showPercent = computed(() => props.percent != null && (props.status === 'i
 <template>
   <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm">
     <UIcon :name="look.icon" class="size-4 shrink-0" :style="{ color: look.color }" />
-    <span v-if="showPercent" class="font-semibold text-highlighted">{{ formatPercent(percent!) }}</span>
+    <span v-if="showPercent" class="font-mono font-bold text-highlighted">{{ formatPercent(percent!) }}</span>
     <span :class="showPercent ? 'sr-only' : 'text-muted'">{{ look.label }}</span>
   </span>
 </template>

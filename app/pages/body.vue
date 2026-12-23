@@ -37,22 +37,22 @@ const signed = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${
       <ChartLineChart :points="weights" unit="kg" :label="`Bodyweight from ${formatDay(weights[0]!.date)} to ${formatDay(latest!.date)}`" />
       <details class="mt-3 text-sm">
         <summary class="cursor-pointer text-muted">Show all {{ weights.length }} entries</summary>
-        <table class="mt-2 tabular-nums">
+        <table class="mt-2 font-mono">
           <tbody>
-            <tr v-for="w in [...weights].reverse()" :key="w.date"><td class="pr-6 text-muted">{{ formatDay(w.date) }}</td><td>{{ w.value }} kg</td></tr>
+            <tr v-for="w in [...weights].reverse()" :key="w.date"><td class="pr-6 font-sans text-muted">{{ formatDay(w.date) }}</td><td>{{ w.value }} kg</td></tr>
           </tbody>
         </table>
       </details>
     </section>
     <section v-if="tape.length">
       <h2 class="mb-3 text-lg font-semibold text-highlighted">Measurements</h2>
-      <table class="w-full text-left text-sm tabular-nums">
+      <table class="w-full text-left text-sm">
         <thead class="text-muted"><tr><th class="py-2 font-normal">Part</th><th class="font-normal">First</th><th class="font-normal">Latest</th><th class="text-right font-normal">Change</th></tr></thead>
-        <tbody class="divide-y divide-default">
+        <tbody class="divide-y divide-default font-mono">
           <tr v-for="t in tape" :key="t.part">
-            <td class="py-2 text-highlighted">{{ t.part }}</td>
-            <td>{{ t.first }} cm<span class="block text-muted">{{ formatDay(t.firstDate) }}</span></td>
-            <td>{{ t.last }} cm<span class="block text-muted">{{ formatDay(t.lastDate) }}</span></td>
+            <td class="py-2 font-sans text-highlighted">{{ t.part }}</td>
+            <td class="py-2">{{ t.first }} cm<span class="block font-sans text-muted">{{ formatDay(t.firstDate) }}</span></td>
+            <td class="py-2">{{ t.last }} cm<span class="block font-sans text-muted">{{ formatDay(t.lastDate) }}</span></td>
             <td class="text-right">{{ t.firstDate === t.lastDate ? '' : signed(t.change) }}</td>
           </tr>
         </tbody>
