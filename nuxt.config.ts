@@ -18,6 +18,11 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'en' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'color-scheme', content: 'light dark' },
+        // The page background in each mode, for the phone's status bar. The manifest holds one color only,
+        // which Android uses for the navigation bar and the launch screen, so that one is dark.
+        { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#ffffff' },
+        { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#171717' },
         { name: 'robots', content: 'noindex' },
         { name: 'apple-mobile-web-app-title', content: 'Spotr' },
       ],
