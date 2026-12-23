@@ -63,6 +63,20 @@ const hevyMeasurement = z.looseObject({
 })
 export type HevyMeasurement = z.infer<typeof hevyMeasurement>
 
+const hevyRoutine = z.object({
+  id: z.string(),
+  title: z.string(),
+  updated_at: instant,
+  exercises: z.array(z.object({
+    exercise_template_id: z.string(),
+    sets: z.array(z.object({
+      type: z.string(),
+      rep_range: z.object({ start: optionalNumber, end: optionalNumber }).nullish(),
+    })),
+  })),
+})
+export type HevyRoutine = z.infer<typeof hevyRoutine>
+
 const hevyEvent = z.discriminatedUnion('type', [
   z.object({ type: z.literal('updated'), workout: hevyWorkout }),
   z.object({ type: z.literal('deleted'), id: z.string() }),
@@ -73,6 +87,7 @@ const paged = { page_count: z.number() }
 const workoutPage = z.object({ ...paged, workouts: z.array(hevyWorkout) })
 const eventPage = z.object({ ...paged, events: z.array(hevyEvent) })
 const templatePage = z.object({ ...paged, exercise_templates: z.array(hevyTemplate) })
+const routinePage = z.object({ ...paged, routines: z.array(hevyRoutine) })
 const measurementPage = z.object({ ...paged, body_measurements: z.array(hevyMeasurement) })
 
 export class HevyError extends Error {
@@ -151,6 +166,7 @@ export function createHevyClient({ apiKey, fetch: doFetch = fetch, retryDelays =
     workout: (id: string) => orNull(get(`workouts/${encodeURIComponent(id)}`, hevyWorkout)),
     templates: () => all('exercise_templates', templatePage, p => p.exercise_templates, { pageSize: 100 }),
     template: (id: string) => orNull(get(`exercise_templates/${encodeURIComponent(id)}`, hevyTemplate)),
+    routines: () => all('routines', routinePage, p => p.routines, { pageSize: 10 }),
     measurements: () => all('body_measurements', measurementPage, p => p.body_measurements, { pageSize: 10 }),
   }
 }

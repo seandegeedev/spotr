@@ -82,6 +82,7 @@ const demo: HevyClient = {
   templates: async () => templates,
   template: async () => null,
   measurements: async () => measurements,
+  routines: async () => [],
 }
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })

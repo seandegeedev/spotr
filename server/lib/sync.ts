@@ -1,12 +1,12 @@
 import { and, eq, inArray, isNull, lt, lte, notInArray, or, sql } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import * as schema from '../db/schema'
-import type { HevyClient, HevyMeasurement, HevyTemplate, HevyWorkout } from './hevy'
+import type { HevyClient, HevyMeasurement, HevyRoutine, HevyTemplate, HevyWorkout } from './hevy'
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>
 
 const {
-  workouts, workoutExercises, workoutSets, exerciseTemplates, bodyMeasurements, syncState,
+  workouts, workoutExercises, workoutSets, exerciseTemplates, bodyMeasurements, routineExercises, syncState,
 } = schema
 
 /** Re-read a little of the past on every check, so clock differences can't hide a change. */
@@ -127,6 +127,26 @@ async function replaceMeasurements(db: Db, measurements: HevyMeasurement[]) {
   })
 }
 
+async function replaceRoutines(db: Db, routines: HevyRoutine[]) {
+  const byId = new Map(routines.map(r => [r.id, r]))
+  const rows = [...byId.values()].flatMap(routine => routine.exercises.map((exercise, position) => {
+    const range = exercise.sets.find(set => set.type !== 'warmup' && set.rep_range?.end)?.rep_range
+    return {
+      routineId: routine.id,
+      position,
+      routineTitle: routine.title,
+      routineUpdatedAt: routine.updated_at,
+      templateId: exercise.exercise_template_id,
+      repsFrom: range?.start ?? null,
+      repsTo: range?.end ?? null,
+    }
+  }))
+  await db.transaction(async (tx) => {
+    await tx.delete(routineExercises)
+    if (rows.length) await tx.insert(routineExercises).values(rows).onConflictDoNothing()
+  })
+}
+
 export async function readSyncState(db: Db) {
   await db.insert(syncState).values({ id: 1 }).onConflictDoNothing()
   const [state] = await db.select().from(syncState).where(eq(syncState.id, 1))
@@ -151,8 +171,8 @@ export async function claimSync(db: Db, intervalMs: number, now = new Date()): P
 
 /**
  * Brings the copy up to date. The first run imports everything; later runs
- * apply only what changed. `catalogue` also refreshes exercises and body
- * measurements, which Hevy offers no change list for.
+ * apply only what changed. `catalogue` also refreshes exercises, body
+ * measurements and routines, which Hevy offers no change list for.
  */
 export async function runSync(
   db: Db, hevy: HevyClient, options: { catalogue?: boolean, rebuild?: boolean, now?: Date } = {},
@@ -168,6 +188,7 @@ export async function runSync(
     if (options.catalogue || result.mode === 'backfill') {
       await saveTemplates(db, await hevy.templates())
       await replaceMeasurements(db, await hevy.measurements())
+      await replaceRoutines(db, await hevy.routines())
     }
     await saveMissingTemplates(db, hevy)
 

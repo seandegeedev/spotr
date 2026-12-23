@@ -38,7 +38,7 @@ The hourly check in `vercel.json` uses Vercel Schedules, which is in beta. Any s
 | When | What happens |
 | --- | --- |
 | You save a workout | Hevy calls the webhook, and Spotr fetches that workout |
-| Every hour | Spotr applies edits and deletions, and refreshes exercises and body measurements |
+| Every hour | Spotr applies edits and deletions, and refreshes exercises, routines and body measurements |
 | You open Spotr | It checks for changes, at most once a minute |
 
 Tables copied from Hevy can be rebuilt at any time. What you enter in Spotr is kept in separate tables.
@@ -56,6 +56,14 @@ The best set of each session becomes one number: weight × (1 + reps to failure 
 The trend is the median slope over the last six weeks, so one odd day can't decide it. It looks further back when those weeks hold fewer than six comparable sessions. Changes under 2% are flat, and sessions that disagree with each other are reported as up and down. Each exercise is also compared with its earlier best, which tells new progress apart from regaining strength after a break.
 
 All thresholds are in `RULES` in `server/lib/progress.ts`.
+
+## What to do next
+
+The Progress page lists suggested changes, each with the sets behind it. Pain comes first, and an exercise that hurts gets no other suggestion. When several exercises decline while recovery is poor, a lighter week replaces the rest.
+
+Weight goes up once every set reaches the top of your rep range. That is the rep range in your Hevy routine, or else the reps you usually top out at. Spotr reads your routines when it refreshes exercises, and never writes to Hevy.
+
+A suggestion you accept or dismiss stays away for four weeks. The thresholds are in `SUGGESTION_RULES` in `server/lib/suggestions.ts`.
 
 ## Privacy
 

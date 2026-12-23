@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import type { Pain, Severity, Temperature } from '../../shared/types/check-in'
+import type { Suggestion } from '../../shared/types/suggestions'
 import {
   boolean, check, date, doublePrecision, foreignKey, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core'
@@ -72,6 +73,17 @@ export const bodyMeasurements = pgTable('body_measurements', {
   tape: jsonb().$type<Record<string, number>>().notNull().default({}),
 })
 
+/** What each routine plans for an exercise. Rep ranges are only set where the user gave one. */
+export const routineExercises = pgTable('routine_exercises', {
+  routineId: text('routine_id').notNull(),
+  position: integer().notNull(),
+  routineTitle: text('routine_title').notNull(),
+  routineUpdatedAt: instant('routine_updated_at').notNull(),
+  templateId: text('template_id').notNull(),
+  repsFrom: integer('reps_from'),
+  repsTo: integer('reps_to'),
+}, t => [primaryKey({ columns: [t.routineId, t.position] })])
+
 /** One row that records how far the copy above has got. */
 export const syncState = pgTable('sync_state', {
   id: integer().primaryKey().default(1),
@@ -140,3 +152,13 @@ export const setupUses = pgTable('setup_uses', {
   /** Whether later sessions use it too, until another one is set. */
   carries: boolean().notNull(),
 }, t => [primaryKey({ columns: [t.templateId, t.appliesFrom, t.carries] })])
+
+/** What was suggested, why, and what the user decided. */
+export const suggestionDecisions = pgTable('suggestion_decisions', {
+  id: uuid().primaryKey().defaultRandom(),
+  key: text().notNull(),
+  decision: text().$type<'accepted' | 'dismissed'>().notNull(),
+  /** As it was shown, because the log moves on. */
+  suggestion: jsonb().$type<Suggestion>().notNull(),
+  decidedAt: instant('decided_at').notNull().defaultNow(),
+}, t => [index('suggestion_decisions_decided_at_idx').on(t.decidedAt)])
