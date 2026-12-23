@@ -43,6 +43,12 @@ The hourly check in `vercel.json` uses Vercel Schedules, which is in beta. Any s
 
 Tables copied from Hevy can be rebuilt at any time. What you enter in Spotr is kept in separate tables.
 
+## Check-ins and setups
+
+The check-in records what Hevy can't: sleep, energy, gym temperature, soreness and pain for the day, and the machine, attachment and grip for each exercise. It saves as you go, and shows up beside the sessions of that day.
+
+A setup carries on to later sessions until you change it. Only sessions on the same setup are compared, while all of them count toward weekly sets. The seat position is a reminder and doesn't start a new comparison.
+
 ## How progress is measured
 
 The best set of each session becomes one number: weight × (1 + reps to failure ÷ 30), where reps to failure is the reps you did plus those RPE says you had left. The formula is only used to compare sets that are within five reps of each other, where its error is small.
@@ -53,4 +59,4 @@ All thresholds are in `RULES` in `server/lib/progress.ts`.
 
 ## Privacy
 
-This repository is public. Never commit an API key, a real workout or body measurement, or a screenshot that shows them. Test and demo data are made up.
+This repository is public. Never commit an API key, a real workout or body measurement, a real check-in, or a screenshot that shows them. Test and demo data are made up.

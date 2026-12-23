@@ -31,6 +31,7 @@ export function trendReason(trend: Trend) {
     case 'not-measured': return 'Spotr doesn’t measure progress for this type of exercise yet.'
     case 'no-bodyweight': return 'Needs a bodyweight entry in Hevy, because your bodyweight is part of the load.'
     case 'too-few': return 'Needs at least 3 recent sessions in a similar rep range.'
+    case 'new-setup': return 'New setup. Needs at least 3 sessions on it to compare.'
     case 'not-recent': return 'Not trained in the last 4 weeks.'
     default: return null
   }

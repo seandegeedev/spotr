@@ -2,6 +2,8 @@ import type {
   ExerciseDetail, ExerciseSummary, Measure, MuscleDetail, MuscleSummary, Overview,
   SessionView, SetView, Trend, TrendStatus,
 } from '../../shared/types/progress'
+import type { CheckIn, DayExercise, Setup } from '../../shared/types/check-in'
+import { setupOf, type SetupUse } from './setups'
 
 /** The numbers behind every verdict. Change them here to tune Spotr. */
 export const RULES = {
@@ -58,6 +60,9 @@ export interface TrainingData {
   templates: Template[]
   settings: MuscleSetting[]
   bodyweights: Weighing[]
+  checkIns: CheckIn[]
+  setups: (Setup & { templateId: string })[]
+  setupUses: SetupUse[]
   timezone: string
   now: Date
 }
@@ -138,6 +143,7 @@ interface Session {
   notes: string | null
   sets: SetView[]
   bodyweight: number | null
+  setupId: string | null
 }
 
 interface Best { set: SetView, score: number }
@@ -258,6 +264,8 @@ const similarReps = (a: SetView, b: SetView, type: string, useRpe: boolean) =>
 
 const view = ({ type, weightKg, reps, rpe, durationSeconds }: SetView): SetView => ({ type, weightKg, reps, rpe, durationSeconds })
 
+const plainSetup = ({ id, machine, attachment, grip, seat }: Setup): Setup => ({ id, machine, attachment, grip, seat })
+
 /** Everything derived from the log, computed once per request. */
 export function analyse(data: TrainingData) {
   const dayOf = dayFormatter(data.timezone)
@@ -265,6 +273,9 @@ export function analyse(data: TrainingData) {
   const thisWeek = weekOf(today)
   const templates = new Map(data.templates.map(t => [t.id, t]))
   const settings = new Map(data.settings.map(s => [s.templateId, s]))
+  const checkIns = new Map(data.checkIns.map(c => [c.date, c]))
+  const setups = new Map(data.setups.map(s => [s.id, s]))
+  const usesByExercise = Map.groupBy(data.setupUses, use => use.templateId)
 
   const sessionsByExercise = new Map<string, Map<string, Session>>()
   for (const set of data.sets) {
@@ -282,6 +293,7 @@ export function analyse(data: TrainingData) {
         notes: set.notes,
         sets: [],
         bodyweight: bodyweightOn(data.bodyweights, day),
+        setupId: setupOf(set.workoutId, set.startTime, usesByExercise.get(set.templateId) ?? []),
       }
       sessions.set(set.workoutId, session)
     }
@@ -292,7 +304,11 @@ export function analyse(data: TrainingData) {
     const template = templates.get(id)
     if (!template) return []
     const sessions = [...byWorkout.values()]
-    const { trend, compared } = trendOf(sessions, template.type, data.now)
+    // Another machine or attachment is another measurement, so judge the current one on its own.
+    const setupId = sessions.at(-1)!.setupId
+    const sameSetup = sessions.filter(session => session.setupId === setupId)
+    const { trend, compared } = trendOf(sameSetup, template.type, data.now)
+    if (trend.reason === 'too-few' && sameSetup.length < sessions.length) trend.reason = 'new-setup'
     const muscles = settings.get(id) ?? template
     const setsByWeek = new Map<string, number>()
     if (!CARDIO_TYPES.has(template.type)) {
@@ -384,6 +400,8 @@ export function analyse(data: TrainingData) {
       ...summary,
       hevyMuscles: { primary: template.primaryMuscle, secondary: template.secondaryMuscles },
       musclesEdited: settings.has(id),
+      setups: data.setups.filter(setup => setup.templateId === id).map(plainSetup),
+      currentSetupId: sessions.at(-1)!.setupId,
       sessions: sessions.map((session): SessionView => {
         const rated = isRated(session)
         const best = bestSet(session, template.type, rated)
@@ -400,6 +418,8 @@ export function analyse(data: TrainingData) {
           bestSet: best?.set ?? null,
           estimatedMaxKg: estimate ? round1(best.score) : null,
           compared: compared.has(session.workoutId),
+          setupId: session.setupId,
+          checkIn: checkIns.get(session.day) ?? null,
         }
       }).reverse(),
     }
@@ -419,5 +439,27 @@ export function analyse(data: TrainingData) {
     }
   }
 
-  return { overview, exercise, muscle }
+  /** The exercises done on a day, in order, with the setup each one used. */
+  function day(date: string): DayExercise[] {
+    return exercises.flatMap(({ summary, sessions }) => sessions.filter(s => s.day === date).map(session => ({
+      id: summary.id,
+      title: summary.title,
+      workoutId: session.workoutId,
+      order: session.order,
+      startTime: session.startTime.getTime(),
+      setup: session.setupId ? plainSetup(setups.get(session.setupId)!) : null,
+      setups: data.setups.filter(setup => setup.templateId === summary.id).map(plainSetup),
+    }))).sort((a, b) => a.startTime - b.startTime || a.order - b.order)
+      .map(({ startTime: _, ...exercise }) => exercise)
+  }
+
+  /** Exercises done lately, for saying which one hurt. */
+  function recentExercises(date: string) {
+    const from = addDays(date, -RULES.staleAfterDays)
+    return exercises.filter(e => e.summary.lastTrained >= from)
+      .map(({ summary: { id, title } }) => ({ id, title }))
+      .sort((a, b) => a.title.localeCompare(b.title))
+  }
+
+  return { overview, exercise, muscle, day, recentExercises }
 }

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
+import type { Pain, Severity, Temperature } from '../../shared/types/check-in'
 import {
-  boolean, check, date, doublePrecision, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp,
+  boolean, check, date, doublePrecision, foreignKey, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core'
 
 const instant = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' })
@@ -96,3 +97,46 @@ export const exerciseSettings = pgTable('exercise_settings', {
   secondaryMuscles: text('secondary_muscles').array().notNull(),
   updatedAt: instant('updated_at').notNull().defaultNow(),
 })
+
+/** How the user felt on one day. Workouts of that day share it. */
+export const checkIns = pgTable('check_ins', {
+  date: date({ mode: 'string' }).primaryKey(),
+  sleepHours: doublePrecision('sleep_hours'),
+  /** 1 is poor and 5 is great, for sleep and energy. */
+  sleepQuality: smallint('sleep_quality'),
+  energy: smallint(),
+  temperature: text().$type<Temperature>(),
+  soreness: jsonb().$type<Record<string, Severity>>().notNull().default({}),
+  pains: jsonb().$type<Pain[]>().notNull().default([]),
+  notes: text(),
+  updatedAt: instant('updated_at').notNull().defaultNow(),
+})
+
+/**
+ * A way of doing an exercise. Another machine, attachment or grip is another
+ * setup, and only sessions on the same setup are compared. The seat position
+ * is a reminder and doesn't make a new setup. Empty text means not given.
+ */
+export const exerciseSetups = pgTable('exercise_setups', {
+  id: uuid().primaryKey().defaultRandom(),
+  templateId: text('template_id').notNull(),
+  machine: text().notNull().default(''),
+  attachment: text().notNull().default(''),
+  grip: text().notNull().default(''),
+  seat: text().notNull().default(''),
+}, t => [uniqueIndex('exercise_setups_unique_idx').on(t.templateId, t.machine, t.attachment, t.grip)])
+
+/**
+ * Which setup a session used. It is tied to the exercise and workout, not to
+ * the exercise's position, so reordering in Hevy can't move it.
+ */
+export const setupUses = pgTable('setup_uses', {
+  templateId: text('template_id').notNull(),
+  /** Null when the setup covers every session from the start. */
+  workoutId: text('workout_id'),
+  setupId: uuid('setup_id').notNull().references(() => exerciseSetups.id, { onDelete: 'cascade' }),
+  /** Kept here so later sessions keep their setup if the workout is deleted in Hevy. */
+  appliesFrom: instant('applies_from').notNull(),
+  /** Whether later sessions use it too, until another one is set. */
+  carries: boolean().notNull(),
+}, t => [primaryKey({ columns: [t.templateId, t.appliesFrom, t.carries] })])

@@ -30,8 +30,8 @@ function timezoneOf(event: H3Event): string {
 /** Loads the log and works out progress, with weeks in the caller's time zone. */
 export async function useProgress(event: H3Event) {
   const db = useDb()
-  const { workouts, workoutExercises, workoutSets, exerciseTemplates, exerciseSettings, bodyMeasurements } = schema
-  const [sets, templates, settings, bodyweights] = await Promise.all([
+  const { workouts, workoutExercises, workoutSets, exerciseTemplates, exerciseSettings, bodyMeasurements, checkIns, exerciseSetups, setupUses } = schema
+  const [sets, templates, settings, bodyweights, days, setups, uses] = await Promise.all([
     db.select({
       workoutId: workouts.id,
       workoutTitle: workouts.title,
@@ -59,12 +59,18 @@ export async function useProgress(event: H3Event) {
       .from(bodyMeasurements)
       .where(isNotNull(bodyMeasurements.weightKg))
       .orderBy(asc(bodyMeasurements.date)),
+    db.select().from(checkIns),
+    db.select().from(exerciseSetups).orderBy(asc(exerciseSetups.machine), asc(exerciseSetups.attachment), asc(exerciseSetups.grip)),
+    db.select().from(setupUses),
   ])
   return analyse({
     sets,
     templates,
     settings,
     bodyweights: bodyweights.map(b => ({ date: b.date, weightKg: b.weightKg! })),
+    checkIns: days.map(({ updatedAt: _, ...day }) => day),
+    setups,
+    setupUses: uses,
     timezone: timezoneOf(event),
     now: new Date(),
   })
